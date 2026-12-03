@@ -492,6 +492,29 @@ jobs:
               except Exception as e:
                   print("[viptube] error:", e)
 
+          # eporner direct fallback when yt-dlp hash fails
+          if "eporner.com" in url and not os.path.exists(filename):
+              print("[eporner] trying direct CDN")
+              try:
+                  sess = make_session()
+                  r = sess.get(url, timeout=20)
+                  m = re.search(r"https://gvideo\.eporner\.com/[^/]+/[^/]+\.mp4", r.text)
+                  if m:
+                      direct = m.group(0)
+                      print(f"[eporner] direct {direct}")
+                      # download with referer
+                      headers = {"Referer": "https://www.eporner.com/", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+                      rr = sess.get(direct, headers=headers, stream=True, timeout=300)
+                      if rr.ok:
+                          with open(filename, "wb") as f:
+                              for chunk in rr.iter_content(1024*1024):
+                                  f.write(chunk)
+                          if os.path.getsize(filename) > 20000:
+                              print(f"[eporner] downloaded {os.path.getsize(filename)/1024/1024:.1f} MB")
+                              remux(filename)
+              except Exception as e:
+                  print("[eporner] direct failed:", e)
+
           print("\n--- trying yt-dlp fallback ---")
           if run_ytdlp():
               sys.exit(0)
