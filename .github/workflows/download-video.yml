@@ -529,19 +529,19 @@ jobs:
           parts = []
           if size > MAX and name.endswith(".mp4"):
               print("splitting into playable MP4 parts with ffmpeg", flush=True)
-              # get duration
               probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", name], capture_output=True, text=True)
               duration = float(probe.stdout.strip() or 0)
               if duration > 0:
-                  mid = duration / 2
-                  part1 = name.replace(".mp4", "-part1.mp4")
-                  part2 = name.replace(".mp4", "-part2.mp4")
-                  # part 1
-                  subprocess.run(["ffmpeg", "-y", "-i", name, "-t", str(mid), "-c", "copy", "-movflags", "+faststart", part1, "-hide_banner", "-loglevel", "error"], check=True)
-                  # part 2
-                  subprocess.run(["ffmpeg", "-y", "-i", name, "-ss", str(mid), "-c", "copy", "-movflags", "+faststart", part2, "-hide_banner", "-loglevel", "error"], check=True)
-                  parts = [part1, part2]
-                  print(f"part1 {os.path.getsize(part1)} part2 {os.path.getsize(part2)}", flush=True)
+                  nparts = max(2, math.ceil(size / MAX))
+                  part_dur = duration / nparts
+                  parts = []
+                  for i in range(nparts):
+                      start = i * part_dur
+                      end = (i + 1) * part_dur if i < nparts - 1 else duration
+                      partname = name.replace(".mp4", f"-part{i+1}.mp4")
+                      subprocess.run(["ffmpeg", "-y", "-i", name, "-ss", str(start), "-to", str(end), "-c", "copy", "-movflags", "+faststart", partname, "-hide_banner", "-loglevel", "error"], check=True)
+                      parts.append(partname)
+                      print(f"part{i+1} {os.path.getsize(partname)}", flush=True)
               else:
                   print("could not probe duration, falling back to binary split")
                   parts = [name]
