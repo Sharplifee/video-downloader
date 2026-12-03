@@ -503,7 +503,9 @@ jobs:
               print("[eporner] trying direct CDN")
               try:
                   sess = make_session()
+                  sess.headers["Cookie"] = "age_verified=1"
                   r = sess.get(url, timeout=20)
+                  print("[eporner] page title snippet:", r.text[r.text.find("<title>"):r.text.find("</title>")+8] if "<title>" in r.text else "no title")
                   m = re.search(r"https://gvideo\.eporner\.com/[^/]+/[^/]+\.mp4", r.text)
                   if m:
                       direct = m.group(0)
