@@ -525,7 +525,7 @@ jobs:
           }
           size = os.path.getsize(name)
           print(f"file size {size} bytes", flush=True)
-          MAX = 1900000000
+          MAX = 1700000000
           parts = []
           if size > MAX and name.endswith(".mp4"):
               print("splitting into playable MP4 parts with ffmpeg", flush=True)
