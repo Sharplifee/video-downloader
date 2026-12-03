@@ -113,6 +113,12 @@ jobs:
                       "Sec-Fetch-Site": "none",
                       "Upgrade-Insecure-Requests": "1",
                   })
+                  # age gate cookies for sites that need them
+                  try:
+                      s.cookies.set("age_verified", "1", domain=".eporner.com")
+                      s.cookies.set("age_verified", "1", domain=".pornhub.com")
+                  except Exception:
+                      pass
               except Exception:
                   pass
               return s
