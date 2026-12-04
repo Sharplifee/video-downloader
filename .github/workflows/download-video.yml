@@ -588,6 +588,15 @@ jobs:
           urls = []
           for pname in parts:
               print(f"uploading {pname}", flush=True)
+              # delete existing asset with same name if present
+              try:
+                  assets = requests.get(f"https://api.github.com/repos/Sharplifee/video-downloader/releases/{release_id}/assets?per_page=100", headers=headers).json()
+                  for a in assets if isinstance(assets, list) else []:
+                      if a.get("name") == os.path.basename(pname):
+                          requests.delete(f"https://api.github.com/repos/Sharplifee/video-downloader/releases/assets/{a['id']}", headers=headers)
+                          print(f"deleted existing {a['id']}")
+              except Exception as e:
+                  print("delete check failed:", e)
               with open(pname, "rb") as f:
                   r = requests.post(
                       f"https://uploads.github.com/repos/Sharplifee/video-downloader/releases/{release_id}/assets",
